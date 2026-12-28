@@ -211,9 +211,9 @@ def _check_and_notify(state: StateManager) -> bool:
             BarkNotifier().send(all_new)
             print("Bark push sent successfully.")
             notification_sent = True
-        except Exception:
+        except Exception as exc:
             logger.exception("Failed to send Bark notification.")
-            print("Failed to send Bark push.")
+            print(f"Failed to send Bark push: {type(exc).__name__}: {exc}")
     else:
         print("\nNo new articles found.")
 
