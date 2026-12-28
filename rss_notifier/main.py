@@ -27,6 +27,7 @@ from rss_notifier.config import RSS_FEEDS
 from rss_notifier.fetcher import fetch_new_articles
 from rss_notifier.notifiers import NewArticles
 from rss_notifier.notifiers.email_notifier import EmailNotifier
+from rss_notifier.notifiers.bark_notifier import BarkNotifier
 from rss_notifier.state import StateManager
 
 logger = logging.getLogger(__name__)
@@ -186,20 +187,28 @@ def _check_and_notify(state: StateManager) -> bool:
             print(f"  ✗ {feed_name}: failed")
             failed_feeds.append(feed_name)
 
-    # 发送通知
-    email_sent = False
+    # 邮件和 Bark 双渠道发送，任一渠道失败不影响另一个渠道。
+    notification_sent = False
     if all_new:
         total = sum(len(a) for a in all_new.values())
         print(f"\nFound {total} new article(s) total.")
         print("Sending email...")
         try:
-            notifier = EmailNotifier()
-            notifier.send(all_new)
+            EmailNotifier().send(all_new)
             print("Email sent successfully.")
-            email_sent = True
+            notification_sent = True
         except Exception:
-            logger.exception("Failed to send notification.")
+            logger.exception("Failed to send email notification.")
             print("Failed to send email.")
+
+        print("Sending Bark push...")
+        try:
+            BarkNotifier().send(all_new)
+            print("Bark push sent successfully.")
+            notification_sent = True
+        except Exception:
+            logger.exception("Failed to send Bark notification.")
+            print("Failed to send Bark push.")
     else:
         print("\nNo new articles found.")
 
@@ -209,7 +218,7 @@ def _check_and_notify(state: StateManager) -> bool:
     # 报告失败的源
     if failed_feeds:
         print(f"\nFailed feeds: {', '.join(failed_feeds)}")
-        if email_sent:
+        if notification_sent:
             logger.warning(
                 "Some feeds failed but email was sent with remaining articles."
             )
