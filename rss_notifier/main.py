@@ -140,9 +140,9 @@ def _force_send() -> bool:
         try:
             BarkNotifier().send(all_new)
             print("Bark push sent successfully.")
-        except Exception:
+        except Exception as exc:
             logger.exception("Failed to send Bark notification.")
-            print("Failed to send Bark push.")
+            print(f"Failed to send Bark push: {type(exc).__name__}: {exc}")
     else:
         print("\\nNo articles found in any feed.")
 
