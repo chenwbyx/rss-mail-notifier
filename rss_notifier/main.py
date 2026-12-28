@@ -126,20 +126,25 @@ def _force_send() -> bool:
             print(f"  ✗ {feed_name}: failed")
             failed_feeds.append(feed_name)
 
-    # 发送邮件
+    # 邮件和 Bark 双渠道发送，任一渠道失败不影响另一个渠道。
     if all_new:
-        total = sum(len(a) for a in all_new.values())
-        print(f"\nPreparing email...")
-        print("Sending email...")
+        print("\\nSending email...")
         try:
-            notifier = EmailNotifier()
-            notifier.send(all_new)
+            EmailNotifier().send(all_new)
             print("Email sent successfully.")
         except Exception:
-            logger.exception("Failed to send notification.")
+            logger.exception("Failed to send email notification.")
             print("Failed to send email.")
+
+        print("Sending Bark push...")
+        try:
+            BarkNotifier().send(all_new)
+            print("Bark push sent successfully.")
+        except Exception:
+            logger.exception("Failed to send Bark notification.")
+            print("Failed to send Bark push.")
     else:
-        print("\nNo articles found in any feed.")
+        print("\\nNo articles found in any feed.")
 
     # 不更新 state
     print("\nState not modified (force send mode).")
