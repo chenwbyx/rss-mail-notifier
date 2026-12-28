@@ -24,10 +24,17 @@ class BarkNotifier(Notifier):
 
         for feed_name, feed_articles in articles.items():
             for article in feed_articles:
-                body = article.summary.strip() or article.title
+                # 60s 正文通常很长，Bark 只发标题和链接；邮件保留完整内容。
+                if feed_name == "60s读懂世界":
+                    body = "今日新闻内容较长，点击下方链接查看完整内容。"
+                else:
+                    body = article.summary.strip() or article.title
+                    if len(body) > 300:
+                        body = body[:300].rstrip() + "…"
+
                 payload = {
                     "device_key": self._device_key,
-                    "title": f"{feed_name}｜{article.title}",
+                    "title": f"{feed_name}｜{article.title[:120]}",
                     "body": body,
                     "group": "60s-news" if feed_name == "60s读懂世界" else "rss-news",
                     "ttl": 600,
