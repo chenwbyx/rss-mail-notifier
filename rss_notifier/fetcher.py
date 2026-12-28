@@ -70,7 +70,7 @@ def _fetch_with_retry(req: urllib.request.Request, feed_name: str) -> bytes:
 
 def _clean_summary(value: str) -> str:
     value = re.sub(r"<br\s*/?>", "\n", value, flags=re.IGNORECASE)
-    value = re.sub(r"</(?:p|div|li|h[1-6])\\s*>", "\n", value, flags=re.IGNORECASE)
+    value = re.sub(r"</(?:p|div|li|h[1-6])\s*>", "\n", value, flags=re.IGNORECASE)
     value = re.sub(r"<[^>]+>", "", value)
     value = html.unescape(value)
     return re.sub(r"[ \t]+\n", "\n", value).strip()
