@@ -39,6 +39,7 @@ jobs:
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           TO_EMAIL: ${{ secrets.TO_EMAIL }}
+          BARK_DEVICE_KEY: ${{ secrets.BARK_DEVICE_KEY }}
           FORCE_SEND: ${{ github.event.inputs.force_send || 'false' }}
         run: python rss_notifier/main.py
 
