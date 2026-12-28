@@ -12,6 +12,7 @@
 - ✅ 多个 RSS 更新合并为一封邮件
 - ✅ HTML 邮件，排版清晰
 - ✅ 支持 163 / QQ / Gmail / Outlook 等任意 SMTP
+- ✅ 邮件与 Bark 双渠道同时推送 RSS 更新
 - ✅ GitHub Actions 免费运行，无需服务器
 - ✅ 可扩展通知方式（Bark / Telegram / 企业微信等）
 - ✅ 首次运行自动初始化，不会发送历史邮件
@@ -33,6 +34,7 @@
 | `SMTP_USER` | 登录用户名（通常是邮箱） | `you@163.com` |
 | `SMTP_PASS` | 密码或授权码 | `your_auth_code` |
 | `TO_EMAIL` | 收件人邮箱（多个用逗号分隔） | `a@example.com,b@example.com` |
+| `BARK_DEVICE_KEY` | Bark 设备推送密钥 | `从 Bark App 复制` |
 
 ### 3. 启用 GitHub Actions
 
@@ -161,9 +163,11 @@ class TelegramNotifier(Notifier):
         pass
 ```
 
-计划支持的通知方式（欢迎贡献）：
+当前支持的通知方式：
 
-- [ ] Bark
+- [x] Bark
+
+计划支持的通知方式（欢迎贡献）：
 - [ ] Telegram
 - [ ] 企业微信
 - [ ] Server 酱
