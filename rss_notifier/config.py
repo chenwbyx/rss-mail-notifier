@@ -19,4 +19,10 @@ RSS_FEEDS: list[dict[str, str]] = [
         "url": "https://www.ruanyifeng.com/blog/atom.xml",
         "category": "综合技术",
     },
+    # ── 每日新闻 ─────────────────────────────────────────
+    {
+        "name": "60s读懂世界",
+        "url": "https://60s.viki.moe/v2/60s/rss",
+        "category": "每日新闻",
+    },
 ]
