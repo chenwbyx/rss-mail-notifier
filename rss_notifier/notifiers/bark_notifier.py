@@ -18,7 +18,9 @@ class BarkNotifier(Notifier):
 
     def send(self, articles: NewArticles) -> None:
         if not self._device_key:
-            raise ValueError("Missing required environment variable: BARK_DEVICE_KEY")
+            raise ValueError(
+                "BARK_DEVICE_KEY is missing or empty. Check GitHub Actions Secrets."
+            )
 
         for feed_name, feed_articles in articles.items():
             for article in feed_articles:
@@ -41,7 +43,24 @@ class BarkNotifier(Notifier):
                 )
                 try:
                     with urllib.request.urlopen(request, timeout=20) as response:
+                        response_text = response.read().decode("utf-8", errors="replace")
                         if response.status < 200 or response.status >= 300:
-                            raise RuntimeError(f"Bark returned HTTP {response.status}")
+                            raise RuntimeError(
+                                f"Bark returned HTTP {response.status}: {response_text[:500]}"
+                            )
+                        try:
+                            result = json.loads(response_text) if response_text else {}
+                        except json.JSONDecodeError:
+                            result = {}
+                        if isinstance(result, dict) and result.get("code") not in (None, 200):
+                            raise RuntimeError(
+                                f"Bark API rejected the push: {response_text[:500]}"
+                            )
+                        print(f"Bark accepted push: {feed_name} - {article.title}")
+                except urllib.error.HTTPError as exc:
+                    error_body = exc.read().decode("utf-8", errors="replace")
+                    raise RuntimeError(
+                        f"Bark HTTP {exc.code}: {error_body[:500]}"
+                    ) from exc
                 except urllib.error.URLError as exc:
-                    raise RuntimeError(f"Bark push failed: {exc}") from exc
+                    raise RuntimeError(f"Bark network error: {exc.reason}") from exc
